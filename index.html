@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Draft a fictional workshop notice, substitute named fields, flag missing values and simulate opt-out and exact-copy review in an offline WhatsApp template builder."
+    />
+    <title>WhatsApp Message Template Builder and Variable Preview | Wirebrain</title>
+    <link
+      rel="canonical"
+      href="https://onchainalpha.github.io/whatsapp-message-template-builder/"
+    />
+    <link rel="stylesheet" href="demo.css" />
+    <script src="model.js"></script>
+    <style>
+      body {
+        --accent: #a2ebbf;
+      }
+      .row {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .grid {
+        margin-top: 24px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      button,
+      select,
+      input[type="text"],
+      textarea {
+        font: inherit;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #465963;
+        background: var(--bg);
+        color: inherit;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      textarea {
+        font: 14px/1.5 var(--mono);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 9px 0;
+        width: 100%;
+        display: block;
+        resize: vertical;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        height: auto;
+        margin: 6px 0 0;
+      }
+      input[type="text"] {
+        cursor: text;
+      }
+      .field {
+        display: block;
+        margin: 12px 0;
+        font-size: 15px;
+      }
+      .check {
+        margin: 14px 0;
+        font-size: 15px;
+      }
+      .check input {
+        flex-shrink: 0;
+      }
+      .step {
+        border-top: 1px solid var(--line);
+        padding: 13px 0;
+      }
+      .step p,
+      .explain {
+        font-size: 14px;
+        white-space: pre-wrap;
+        margin-top: 5px;
+      }
+      .step strong {
+        font-weight: 500;
+        line-height: 1.35;
+        font-size: 17px;
+      }
+      .step .tag {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .warn {
+        color: var(--warm);
+      }
+      .tag,
+      #result,
+      strong,
+      p,
+      code,
+      article {
+        overflow-wrap: anywhere;
+      }
+      .bubble {
+        background: #214039;
+        border-radius: 14px 14px 14px 3px;
+        padding: 14px 17px;
+        margin: 12px 0;
+        white-space: pre-wrap;
+        color: #f2f6f5;
+      }
+      .bubble.visitor {
+        background: var(--bg);
+        border-radius: 14px 14px 3px 14px;
+        margin-left: 28px;
+      }
+      article h2 {
+        margin-bottom: 12px;
+      }
+      .row h2 {
+        margin-bottom: 0;
+      }
+      article .row:first-child {
+        margin-bottom: 16px;
+      }
+      @media (max-width: 500px) {
+        select,
+        button,
+        input[type="text"],
+        textarea {
+          font-size: 13px;
+        }
+        button {
+          padding: 7px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="https://wirebrain.onchainbureau.com/">
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            width="32"
+            height="32"
+          >
+            <rect width="16" height="16" fill="#07090B" />
+            <path
+              fill="#F3F2ED"
+              d="M8,2L10.25,2C11.955,2 13,3.045 13,4.75L13,6.25L11.75,7.5L14,9L14,11.25C14,12.955 12.955,14 11.25,14L8,14ZM4.75,2L6,2L6,14L4.75,14C3.045,14 2,12.955 2,11.25L2,4.75C2,3.045 3.045,2 4.75,2Z"
+            />
+          </svg>
+          Wirebrain <span>by Onchain Bureau</span>
+        </a>
+        <span class="tag">Templates / Simulation</span>
+      </header>
+      <h1>Preview the <em>exact wording</em></h1>
+      <p class="lead">
+        Turn a fictional workshop reminder into a personalized WhatsApp draft. Test missing values,
+        check permission and see what happens if the recipient opts out.
+      </p>
+      <noscript>Turn on JavaScript to try this example.</noscript>
+      <div class="grid">
+        <article>
+          <div class="row">
+            <h2>Reminder template</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <label class="field"
+            >Message<textarea id="template" rows="5" maxlength="1600" spellcheck="false"></textarea>
+          </label>
+          <label class="field"
+            >{{name}}<input type="text" id="name" maxlength="80" autocomplete="off"
+          /></label>
+          <label class="field"
+            >{{workshop}}<input type="text" id="workshop" maxlength="100" autocomplete="off"
+          /></label>
+          <label class="field"
+            >{{date}}<input type="text" id="date" maxlength="80" autocomplete="off"
+          /></label>
+          <button id="clear">Remove date</button>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Message preview</h2>
+            <span class="tag" id="count"></span>
+          </div>
+          <p class="bubble" id="preview"></p>
+          <label class="check"><input type="checkbox" id="stop" />Recipient opted out</label>
+          <div class="step">
+            <span class="tag">Manual checks</span>
+            <label class="check"
+              ><input id="consent" type="checkbox" />The recipient requested this reminder.</label
+            >
+            <label class="check"
+              ><input id="review" type="checkbox" />I reviewed the exact text and decline
+              option.</label
+            >
+          </div>
+          <p class="explain">Changing the template, values or preference resets both checks.</p>
+        </article>
+      </div>
+      <p class="result" id="result" role="status"></p>
+      <p class="note">
+        Named variables are a local teaching format. This simulation cannot check platform
+        acceptance or authorize contact. Keep permission and exact wording under human review.
+        Independent Wirebrain simulation with fictional data. No accounts, external connections or
+        messages sent.
+      </p>
+    </main>
+    <footer>
+      <p>
+        Want the rest of the code?
+        <a
+          href="mailto:info@onchainbureau.com?subject=GitHub%20%2F%20whatsapp-message-template-builder"
+          >Email Onchain Bureau</a
+        >
+        or ask about joining <a href="https://t.me/web3bdhub">Web3 BD Hub</a> by referral.
+      </p>
+      <a href="https://wirebrain.onchainbureau.com/">Explore Wirebrain ↗</a>
+    </footer>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const put = (id, value) => {
+        get(id).textContent = value;
+      };
+      const keys = ["name", "workshop", "date"];
+      function render() {
+        const values = Object.fromEntries(keys.map((key) => [key, get(key).value]));
+        const { text, issue } = previewTemplate({
+          template: get("template").value,
+          values,
+          optOut: get("stop").checked,
+        });
+        put("count", text ? Array.from(text).length + " characters" : "On hold");
+        put("preview", issue || text);
+        get("consent").disabled = get("review").disabled = !text;
+        put(
+          "result",
+          issue ||
+            (get("consent").checked && get("review").checked
+              ? "Review complete. Nothing was sent."
+              : "Draft only. Confirm permission and check the wording."),
+        );
+      }
+      function change() {
+        get("consent").checked = get("review").checked = false;
+        render();
+      }
+      function reset() {
+        const sample = sampleTemplate();
+        get("template").value = sample.template;
+        get("stop").checked = false;
+        for (const key of keys) get(key).value = sample.values[key];
+        change();
+      }
+      for (const key of [...keys, "template", "stop"]) get(key).oninput = change;
+      get("consent").oninput = get("review").oninput = render;
+      get("clear").onclick = () => {
+        get("date").value = "";
+        change();
+      };
+      get("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>
